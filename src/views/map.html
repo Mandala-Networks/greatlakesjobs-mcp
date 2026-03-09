@@ -1,5 +1,213 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8" /><title>Jobs Map</title></head>
-<body><div id="loading">Loading...</div></body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Great Lakes Jobs Map</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --background: #09090b;
+      --card: #18181b;
+      --card-fg: #fafafa;
+      --border: #27272a;
+      --muted: #71717a;
+      --muted-fg: #a1a1aa;
+      --accent: #3b82f6;
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+
+      --urgency-high: #ef4444;
+      --urgency-medium: #f97316;
+      --urgency-low: #22c55e;
+
+      --trade-electrician: #f59e0b;
+      --trade-plumber: #3b82f6;
+      --trade-hvac: #8b5cf6;
+      --trade-default: #06b6d4;
+    }
+
+    html { height: 600px; }
+    body {
+      font-family: var(--font);
+      background: var(--background);
+      color: var(--card-fg);
+      height: 600px;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 8px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .header .meta {
+      font-size: 12px;
+      color: var(--muted-fg);
+      display: flex;
+      gap: 10px;
+    }
+    .header .meta span { white-space: nowrap; }
+    .header .stat {
+      font-variant-numeric: tabular-nums;
+      color: var(--card-fg);
+      font-weight: 500;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .chip {
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      background: none;
+      color: var(--muted-fg);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--card-fg); }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    #map { flex: 1; min-height: 0; }
+
+    .legend {
+      position: absolute;
+      bottom: 24px;
+      right: 12px;
+      z-index: 1000;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      min-width: 140px;
+      backdrop-filter: blur(8px);
+    }
+    .legend h3 {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted-fg);
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .maplibregl-popup-content {
+      background: var(--card) !important;
+      color: var(--card-fg) !important;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      padding: 0;
+    }
+    .maplibregl-popup-tip {
+      border-top-color: var(--card) !important;
+      border-bottom-color: var(--card) !important;
+    }
+    .maplibregl-popup-close-button {
+      color: var(--muted) !important;
+      font-size: 16px;
+      padding: 4px 8px;
+    }
+    .maplibregl-popup-close-button:hover { color: var(--card-fg) !important; }
+
+    .popup { font-family: var(--font); min-width: 220px; padding: 12px 14px; }
+    .popup-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .popup-company { font-size: 12px; color: var(--muted-fg); margin-bottom: 8px; }
+    .popup-detail { font-size: 12px; color: var(--muted-fg); margin-bottom: 3px; }
+    .popup-urgency {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      margin-top: 6px;
+    }
+    .popup-cta {
+      display: block;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: var(--muted-fg);
+      font-size: 14px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --card: #f4f4f5;
+        --card-fg: #09090b;
+        --border: #e4e4e7;
+        --muted: #a1a1aa;
+        --muted-fg: #71717a;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading" id="loading">Loading jobs...</div>
+  <div class="header" id="header" style="display:none">
+    <span class="header-title">Great Lakes Jobs</span>
+    <div class="meta" id="meta"></div>
+    <div class="filter-chips" id="filter-chips"></div>
+  </div>
+  <div id="map" style="display:none"></div>
+  <div class="legend" id="legend" style="display:none">
+    <h3>Urgency</h3>
+    <div class="legend-item"><span class="legend-dot" style="background:#ef4444"></span> High</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#f97316"></span> Medium</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#22c55e"></span> Low</div>
+  </div>
+  <script type="module" src="./mcp-app.ts"></script>
+</body>
 </html>
