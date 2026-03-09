@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "greatlakesjobs": {
+      "command": "${CLAUDE_PLUGIN_ROOT:-.}/start.sh"
+    }
+  }
+}
