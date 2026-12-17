@@ -1,0 +1,15 @@
+{
+  "name": "Mandala-Networks",
+  "owner": {
+    "name": "Mandala-Networks",
+    "url": "https://github.com/Mandala-Networks"
+  },
+  "description": "Great Lakes Jobs Claude Code plugin marketplace",
+  "plugins": [
+    {
+      "name": "greatlakesjobs",
+      "source": "./",
+      "description": "Great Lakes Jobs MCP plugin — search licensed trade jobs and professionals across Michigan with an interactive map."
+    }
+  ]
+}

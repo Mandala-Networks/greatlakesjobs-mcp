@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "Great Lakes Jobs MCP plugin — search licensed trade jobs and professionals across Michigan with an interactive map. Read-only access to live job postings and verified professionals.",
   "author": {
-    "name": "rohenaz",
-    "url": "https://github.com/rohenaz"
+    "name": "Mandala-Networks",
+    "url": "https://github.com/Mandala-Networks"
   },
-  "repository": "https://github.com/rohenaz/greatlakesjobs-mcp",
+  "repository": "https://github.com/Mandala-Networks/greatlakesjobs-mcp",
   "license": "MIT",
   "keywords": ["jobs", "trades", "michigan", "map", "mcp", "electrician", "plumber"]
 }
