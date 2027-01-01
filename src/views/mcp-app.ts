@@ -1,6 +1,7 @@
 import { App } from "@modelcontextprotocol/ext-apps";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { version } from "../../server.json";
 
 const URGENCY_COLORS: Record<string, string> = {
   high: "#ef4444",
@@ -236,7 +237,7 @@ function toggleFilter(btn: HTMLButtonElement, type: string) {
   meta.innerHTML = `<span><span class="stat">${filtered.length}</span> jobs</span>`;
 }
 
-const app = new App({ name: "greatlakesjobs-map" });
+const app = new App({ name: "greatlakesjobs-map", version });
 
 app.ontoolresult = (result) => {
   if (result.structuredContent) {
@@ -244,4 +245,4 @@ app.ontoolresult = (result) => {
   }
 };
 
-app.sendSizeChanged({ height: 600 });
+await app.connect();

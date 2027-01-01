@@ -9,7 +9,7 @@
     {
       "name": "greatlakesjobs",
       "source": "./",
-      "description": "Great Lakes Jobs MCP plugin — search licensed trade jobs and professionals across Michigan with an interactive map."
+      "description": "Search licensed trade jobs in Michigan, view a market overview, and explore openings on an interactive map."
     }
   ]
 }

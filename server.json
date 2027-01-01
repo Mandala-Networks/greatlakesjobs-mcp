@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Mandala-Networks/greatlakesjobs-mcp",
+  "title": "Great Lakes Jobs",
+  "description": "Find Michigan trade jobs, map openings, and compare job counts by license type, city, and urgency.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/Mandala-Networks/greatlakesjobs-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/Mandala-Networks/greatlakesjobs-mcp#installation",
+  "icons": [
+    {
+      "src": "https://www.greatlakesjobs.com/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ]
+}
