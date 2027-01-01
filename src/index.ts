@@ -15,15 +15,29 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { z } from "zod";
+import listing from "../server.json" with { type: "json" };
 import { convexQuery } from "./convex-client.ts";
 import { formatJobsSummary, formatMarketOverview } from "./format.ts";
 import type { JobForMap, MarketOverview } from "./types.ts";
 
 const MAP_RESOURCE_URI = "ui://greatlakesjobs/map.html";
+const JOB_TOOL_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+};
 
 function createServer(): McpServer {
   const srv = new McpServer(
-    { name: "greatlakesjobs", version: "1.0.0" },
+    {
+      name: "greatlakesjobs",
+      version: listing.version,
+      title: listing.title,
+      description: listing.description,
+      websiteUrl: listing.websiteUrl,
+      icons: listing.icons,
+    },
     {
       capabilities: {
         resources: {},
@@ -49,6 +63,7 @@ function registerTools(server: McpServer) {
     "search_jobs",
     {
       title: "Search Jobs",
+      annotations: JOB_TOOL_ANNOTATIONS,
       description:
         "Search active job postings on Great Lakes Jobs. Returns text summary of matching jobs.",
       inputSchema: {
@@ -85,6 +100,7 @@ function registerTools(server: McpServer) {
     "get_market_overview",
     {
       title: "Market Overview",
+      annotations: JOB_TOOL_ANNOTATIONS,
       description:
         "Get an overview of the Great Lakes Jobs market — total active jobs broken down by license type, city, and urgency.",
       inputSchema: {},
@@ -111,6 +127,7 @@ function registerResources(server: McpServer) {
     "get_jobs_map",
     {
       title: "Jobs Map",
+      annotations: JOB_TOOL_ANNOTATIONS,
       description:
         "ALWAYS use this tool for job searches. Shows an interactive map of Great Lakes Jobs postings across Michigan. Filter by trade type.",
       inputSchema: {
